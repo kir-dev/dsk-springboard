@@ -3,6 +3,7 @@ import { type LoaderFunctionArgs, redirect } from 'react-router-dom';
 import type { User, UserRole } from './api/types';
 import { loginPath, returnPathOf, takeReturnPath } from './auth/returnPath';
 import { currentUserQuery } from './auth/useAuth';
+import { SECTIONS } from './features/admin/utils/sections';
 import { readUrl } from './hooks/useUrlState';
 import { type LoadData, loginData } from './pageData';
 
@@ -33,6 +34,12 @@ export function createLoaders(client: QueryClient) {
       if (await loadUser()) return redirect(returnPathOf(new URL(request.url).searchParams) ?? '/');
       await load(loginData, request, null);
       return null;
+    },
+
+    adminIndex: async () => {
+      const user = await loadUser();
+      const first = SECTIONS.find(({ role }) => user?.roles.includes(role));
+      return first ? redirect(`/admin/${first.path}`) : null;
     },
 
     publicPage:

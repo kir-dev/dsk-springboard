@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Article } from '@/api/types';
+import { userWith } from '@/test/data';
 import { renderApp } from '@/test/renderApp';
-import { pageOf, server } from '@/test/server';
+import { pageOf, problem, server } from '@/test/server';
 
 const article = (changes: Partial<Article> = {}): Article => ({
   id: 'a-1',
@@ -51,5 +52,33 @@ describe('news', () => {
     const second = screen.getByRole('article', { name: 'Bajnokság' });
     expect(within(second).getByText('2026. dec. 30. 00:30')).toBeVisible();
     expect(within(second).getByText(/Szerkesztve/)).toHaveTextContent('Szerkesztve: 2026. dec. 30. 09:05');
+  });
+
+  // Tests: a blogger writes an article, but the server refuses the title at first.
+  // Expected: the error stands at the field, the text is not lost, and the second try succeeds.
+  it('creates an article', async () => {
+    const articles: Article[] = [];
+    let attempts = 0;
+    server.use(
+      http.get('/api/news', () => HttpResponse.json(pageOf(articles))),
+      http.post('/api/news', async ({ request }) => {
+        if (attempts++ === 0) return problem(400, 'Hibás adatok.', { title: 'Ez a cím túl hosszú.' });
+        articles.push(article((await request.json()) as object));
+        return HttpResponse.json(articles[0], { status: 201 });
+      }),
+    );
+    const { actions } = renderApp('/admin/news', userWith('BLOGGER'));
+    await actions.click(await screen.findByRole('button', { name: 'Új hír' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Új hír' });
+    await actions.type(within(dialog).getByLabelText('Cím'), 'Edzés');
+    await actions.type(within(dialog).getByLabelText('Szöveg'), 'Holnap hatkor.');
+    await actions.click(within(dialog).getByRole('button', { name: 'Mentés' }));
+
+    expect(await within(dialog).findByText('Ez a cím túl hosszú.')).toBeVisible();
+    expect(within(dialog).getByLabelText('Cím')).toBeInvalid();
+    expect(within(dialog).getByLabelText('Szöveg')).toHaveValue('Holnap hatkor.');
+    await actions.click(within(dialog).getByRole('button', { name: 'Mentés' }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(await screen.findByText('Edzés')).toBeVisible();
   });
 });

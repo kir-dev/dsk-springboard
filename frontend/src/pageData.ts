@@ -1,16 +1,19 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { User } from './api/types';
+import { statisticsQuery } from './features/admin/hooks/useStatistics';
+import { usersQuery } from './features/admin/hooks/useUsers';
+import { userFilterOf, rentingFilterOf, reservationFilterOf } from './features/admin/utils/filters';
 import { equipmentQuery, equipmentSearchQuery } from './features/equipment/hooks/useEquipment';
 import { equipmentFilterOf } from './features/equipment/hooks/useEquipmentFilter';
 import { sportsQuery } from './features/equipment/hooks/useSports';
 import { eventLogQuery, NO_FILTER } from './features/eventlog/hooks/useEventLog';
 import { faqQuery } from './features/faq/hooks/useFaq';
-import { gymCalendarQuery, ownReservationsQuery } from './features/gymbooking/hooks/useReservations';
+import { allReservationsQuery, gymCalendarQuery, ownReservationsQuery } from './features/gymbooking/hooks/useReservations';
 import { weekOf } from './features/gymbooking/utils/week';
 import { loginOptionsQuery } from './features/login/hooks/useLogin';
-import { newsQuery } from './features/news/hooks/useNews';
+import { ADMIN_NEWS_SIZE, newsQuery } from './features/news/hooks/useNews';
 import { readCart } from './features/renting/hooks/useCart';
-import { availabilityQuery, ownRentingsQuery } from './features/renting/hooks/useRentings';
+import { allRentingsQuery, availabilityQuery, ownRentingsQuery } from './features/renting/hooks/useRentings';
 import type { UrlValues } from './hooks/useUrlState';
 
 interface Context<U> {
@@ -63,3 +66,19 @@ export const profileData: Protected = ({ client }) => [
   client.prefetchQuery(ownRentingsQuery(0)),
   client.prefetchQuery(eventLogQuery(NO_FILTER, 0)),
 ];
+
+export const adminRentingsData: Protected = ({ client, url }) => [
+  client.prefetchQuery(allRentingsQuery(rentingFilterOf(url))),
+];
+
+export const adminGymData: Protected = ({ client, url }) => [
+  client.prefetchQuery(allReservationsQuery(reservationFilterOf(url))),
+];
+
+export const adminNewsData: Protected = ({ client, url }) => [
+  client.prefetchQuery(newsQuery(url.page, ADMIN_NEWS_SIZE)),
+];
+
+export const adminUsersData: Protected = ({ client, url }) => [client.prefetchQuery(usersQuery(userFilterOf(url)))];
+
+export const adminVisitorsData: Protected = ({ client }) => [client.prefetchQuery(statisticsQuery)];

@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openAddress } from '@/lib/openAddress';
 import { userWith } from '@/test/data';
+import { choose } from '@/test/choose';
 import { renderApp } from '@/test/renderApp';
 import { pageOf, problem, server } from '@/test/server';
 import { saveReturnPath, takeReturnPath } from './returnPath';
@@ -97,6 +98,18 @@ describe('login', () => {
     expect(await screen.findByRole('button', { name: 'Belépés AuthSCH-fiókkal' })).toBeVisible();
     expect(screen.getByRole('alert')).toHaveTextContent('A belépés nem sikerült');
     expect(screen.queryByRole('button', { name: /Google/ })).not.toBeInTheDocument();
+  });
+
+  // Tests: the session ends while a protected page is open.
+  // Expected: the next refused request leads to the login page.
+  it('asks for a login when the session has ended', async () => {
+    offerMockLogin();
+    server.use(http.get('/api/admin/users', () => HttpResponse.json(pageOf([]))));
+    const { actions, router } = renderApp('/admin/users', userWith('ADMIN'));
+    const role = await screen.findByLabelText('Jogkör');
+    server.use(http.get('/api/admin/users', () => problem(401, 'Bejelentkezés szükséges.')));
+    await choose(actions, role, 'hír felelős');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
   // Tests: login links with an address of another site, written in the usual tricky ways.

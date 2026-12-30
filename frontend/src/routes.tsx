@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import type { User, UserRole } from './api/types';
 import { RequireAuth } from './auth/RequireAuth';
+import { MANAGER_ROLES } from './auth/roles';
 import { LoadingState } from './components/states';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './layout/NotFoundPage';
@@ -80,6 +81,73 @@ export function createRoutes(client: QueryClient): RouteObject[] {
                 () => import('./features/profile/pages/ProfilePage').then((m) => m.ProfilePage),
                 data.profileData,
               ),
+            },
+            {
+              path: 'admin',
+              ...protectedPage(
+                () => import('./features/admin/pages/AdminLayout').then((m) => m.AdminLayout),
+                undefined,
+                MANAGER_ROLES,
+              ),
+              children: [
+                { index: true, loader: loaders.adminIndex, element: null },
+                {
+                  path: 'rentings',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/RentingsPage').then((m) => m.RentingsPage),
+                    data.adminRentingsData,
+                    ['EQUIPMENT_RENTER'],
+                  ),
+                },
+                {
+                  path: 'equipment',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/InventoryPage').then((m) => m.InventoryPage),
+                    data.equipmentData,
+                    ['EQUIPMENT_RENTER'],
+                  ),
+                },
+                {
+                  path: 'gym',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/ReservationsPage').then((m) => m.ReservationsPage),
+                    data.adminGymData,
+                    ['GYM_RENTER'],
+                  ),
+                },
+                {
+                  path: 'news',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/NewsEditorPage').then((m) => m.NewsEditorPage),
+                    data.adminNewsData,
+                    ['BLOGGER'],
+                  ),
+                },
+                {
+                  path: 'faq',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/FaqEditorPage').then((m) => m.FaqEditorPage),
+                    data.faqData,
+                    ['ADMIN'],
+                  ),
+                },
+                {
+                  path: 'users',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/UsersPage').then((m) => m.UsersPage),
+                    data.adminUsersData,
+                    ['ADMIN'],
+                  ),
+                },
+                {
+                  path: 'visitors',
+                  ...protectedPage(
+                    () => import('./features/admin/pages/VisitorsPage').then((m) => m.VisitorsPage),
+                    data.adminVisitorsData,
+                    ['ADMIN'],
+                  ),
+                },
+              ],
             },
             { path: '*', Component: NotFoundPage },
           ],
