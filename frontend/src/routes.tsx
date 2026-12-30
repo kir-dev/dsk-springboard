@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
-import type { User } from './api/types';
+import type { User, UserRole } from './api/types';
+import { RequireAuth } from './auth/RequireAuth';
 import { LoadingState } from './components/states';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './layout/NotFoundPage';
@@ -23,6 +24,21 @@ export function createRoutes(client: QueryClient): RouteObject[] {
     loader: loaders.publicPage(loadData),
     shouldRevalidate: onlyOnNewPage,
     lazy: { Component: load },
+  });
+
+  const protectedPage = (load: LoadPage, loadData?: data.LoadData<User>, roles?: UserRole[]) => ({
+    loader: loaders.protectedPage(loadData, roles),
+    shouldRevalidate: onlyOnNewPage,
+    lazy: {
+      Component: async () => {
+        const Page = await load();
+        return () => (
+          <RequireAuth roles={roles}>
+            <Page />
+          </RequireAuth>
+        );
+      },
+    },
   });
 
   return [
@@ -48,6 +64,21 @@ export function createRoutes(client: QueryClient): RouteObject[] {
               ...publicPage(
                 () => import('./features/equipment/pages/EquipmentPage').then((m) => m.EquipmentPage),
                 data.equipmentData,
+              ),
+            },
+            { path: 'gym', ...publicPage(() => import('./features/gymbooking/pages/GymPage').then((m) => m.GymPage), data.gymData) },
+            {
+              path: 'renting',
+              ...protectedPage(
+                () => import('./features/renting/pages/RentingPage').then((m) => m.RentingPage),
+                data.rentingData,
+              ),
+            },
+            {
+              path: 'profile',
+              ...protectedPage(
+                () => import('./features/profile/pages/ProfilePage').then((m) => m.ProfilePage),
+                data.profileData,
               ),
             },
             { path: '*', Component: NotFoundPage },

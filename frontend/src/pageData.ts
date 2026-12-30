@@ -1,11 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { User } from './api/types';
-import { equipmentSearchQuery } from './features/equipment/hooks/useEquipment';
+import { equipmentQuery, equipmentSearchQuery } from './features/equipment/hooks/useEquipment';
 import { equipmentFilterOf } from './features/equipment/hooks/useEquipmentFilter';
 import { sportsQuery } from './features/equipment/hooks/useSports';
+import { eventLogQuery, NO_FILTER } from './features/eventlog/hooks/useEventLog';
 import { faqQuery } from './features/faq/hooks/useFaq';
+import { gymCalendarQuery, ownReservationsQuery } from './features/gymbooking/hooks/useReservations';
+import { weekOf } from './features/gymbooking/utils/week';
 import { loginOptionsQuery } from './features/login/hooks/useLogin';
 import { newsQuery } from './features/news/hooks/useNews';
+import { readCart } from './features/renting/hooks/useCart';
+import { availabilityQuery, ownRentingsQuery } from './features/renting/hooks/useRentings';
 import type { UrlValues } from './hooks/useUrlState';
 
 interface Context<U> {
@@ -17,6 +22,7 @@ interface Context<U> {
 /** Starts the requests of a page. */
 export type LoadData<U> = (context: Context<U>) => Promise<unknown>[];
 type Public = LoadData<User | null>;
+type Protected = LoadData<User>;
 
 /*
  * What the pages show when they open. It is loaded before the page appears, so the previous page is replaced by a
@@ -32,4 +38,28 @@ export const loginData: Public = ({ client }) => [client.prefetchQuery(loginOpti
 export const equipmentData: Public = ({ client, url }) => [
   client.prefetchQuery(equipmentSearchQuery(equipmentFilterOf(url))),
   client.prefetchQuery(sportsQuery),
+];
+
+export const gymData: Public = ({ client, url, user }) => [
+  client.prefetchQuery(gymCalendarQuery(weekOf(url.get('week'), user?.roles.includes('GYM_RENTER') ?? false).monday)),
+];
+
+export const rentingData: Protected = ({ client, url, user }) => {
+  const { period, items } = readCart(user.id);
+  const selected = url.get('equipment');
+  const inCart = items.map((item) => item.equipmentId);
+  return [
+    client.prefetchQuery(equipmentSearchQuery(equipmentFilterOf(url), period)),
+    client.prefetchQuery(sportsQuery),
+    ...(selected ? [client.prefetchQuery(equipmentQuery(selected))] : []),
+    ...(period ? [selected ? [selected] : [], inCart] : [])
+      .filter((ids) => ids.length > 0)
+      .map((ids) => client.prefetchQuery(availabilityQuery(ids, period))),
+  ];
+};
+
+export const profileData: Protected = ({ client }) => [
+  client.prefetchQuery(ownReservationsQuery(0)),
+  client.prefetchQuery(ownRentingsQuery(0)),
+  client.prefetchQuery(eventLogQuery(NO_FILTER, 0)),
 ];
