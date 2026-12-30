@@ -4,6 +4,16 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+/docs/
+CLAUDE.md
+.claude/
+
+### Uploaded images ###
+/backend/data/
+
+### Frontend ###
+node_modules/
+dist/
 
 ### STS ###
 .apt_generated

@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: dsk
+  config:
+    # The .env file sits in the repository root; the backend may be started from there or from backend/.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5582}/${DB_NAME:dsk}
+    username: ${DB_USER:dsk}
+    password: ${DB_PASSWORD:dsk}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema, Hibernate only checks that the entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Loads lazy relations of a whole page with one query instead of one per row.
+        default_batch_fetch_size: 50
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  servlet:
+    session:
+      timeout: 10h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+# API description and Swagger UI are switched on by the dev profile only.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+dsk:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  upload-dir: ${UPLOAD_DIR:./data/uploads}
+  admin-ids: ${DSK_ADMIN_IDS:}
+  statistics-url: ${DSK_STATISTICS_URL:}
+  opening-hours:
+    open: "08:00"
+    # Midnight at the end of the day, 24:00.
+    close: "00:00"
+    step: 30m
+  gym:
+    max-duration: 4h
+    max-days-ahead: 14
+  auth:
+    authsch:
+      client-id: ${AUTHSCH_CLIENT_ID:59664918612575202731}
+      client-secret: ${AUTHSCH_CLIENT_SECRET:szVYihbiGD5EeEFSroZhOJUJ7IbhGjUAAqwDcaoILF8dtlryOYGJUjLCwsfhHRGYCHvbnaXbhMxW8CuH}
+      redirect-uri: ${AUTHSCH_REDIRECT_URI:http://localhost:8080/login/oauth2/code/authsch}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+      redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
+
+logging:
+  level:
+    root: INFO
+    hu.bme.dsk: INFO

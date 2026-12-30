@@ -1,15 +1,23 @@
+name: dsk
+
 services:
   postgres:
-    image: postgres:18.4
-    restart: always
+    image: postgres:17-alpine
+    container_name: dsk-postgres
+    restart: unless-stopped
     ports:
-      - "5582:5432"
+      - "127.0.0.1:${DB_PORT:-5582}:5432"
     environment:
-      POSTGRES_USER: dsk
-      POSTGRES_PASSWORD: dsk
-      POSTGRES_DB: dsk
+      POSTGRES_USER: ${DB_USER:-dsk}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dsk}
+      POSTGRES_DB: ${DB_NAME:-dsk}
     volumes:
-      - dsk-dev_db:/var/lib/postgresql
+      - dsk-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  dsk-dev_db:
+  dsk-pgdata:

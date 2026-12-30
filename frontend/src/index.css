@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* The generated ui components contain dark styles. There is no dark theme, so they must not follow the system. */
+@custom-variant dark (&:is(.dark *));
+
+/* Every color of the site is defined here. Texts are only white or a shade of black, blue is for surfaces and icons. */
+:root {
+  color-scheme: light;
+
+  --navy: #0f2a5f;
+  --background: #eff6ff;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #dbeafe;
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f6fe;
+  --muted-foreground: #525252;
+  --accent: #e3eefe;
+  --accent-foreground: var(--foreground);
+  --destructive: #b91c1c;
+  --border: #d5e2f5;
+  --input: #b4c7e4;
+  /* The lines of the calendar, stronger than the other borders. */
+  --grid: #b8c0cc;
+  /* Bookings in the calendar: light surfaces with a contour. */
+  --booking: #b5d1fb;
+  --booking-line: #4a7bd0;
+  --booking-own: #7eaff8;
+  --booking-own-line: #1d4ed8;
+  --ring: #3b82f6;
+  --radius: 0.75rem;
+
+  /* Backgrounds for showing a status, always together with a text. */
+  --success-soft: #c9efd8;
+  --warning-soft: #fbe6b3;
+  --danger-soft: #fbd5d5;
+}
+
+@theme inline {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: var(--navy);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-grid: var(--grid);
+  --color-booking: var(--booking);
+  --color-booking-line: var(--booking-line);
+  --color-booking-own: var(--booking-own);
+  --color-booking-own-line: var(--booking-own-line);
+  --color-ring: var(--ring);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Only appears if it is still there after a while. */
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
+.late {
+  animation: late 1ms 400ms backwards;
+}
+
+@layer base {
+  html {
+    /* Keeps the place of the scrollbar, so the page does not jump sideways when a short page follows a long one. */
+    scrollbar-gutter: stable;
+  }
+  /* The dialogs would make up for the scrollbar themselves. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .error-note {
+    @apply bg-danger-soft rounded-md px-3 py-2 text-sm font-medium;
+  }
+  /* An item inside a panel. */
+  .box {
+    @apply bg-muted rounded-lg border p-4;
+  }
+  .panel {
+    @apply bg-card rounded-xl border shadow-[0_1px_2px_rgb(15_42_95/0.05),0_6px_20px_-8px_rgb(15_42_95/0.12)];
+  }
+}

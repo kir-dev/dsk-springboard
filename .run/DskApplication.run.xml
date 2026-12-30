@@ -1,7 +1,10 @@
+<!-- IntelliJ IDEA run configuration: starts the backend with the dev profile. Other editors do not use it. -->
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="DskApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="dev" />
     <module name="dsk.main" />
-    <option name="SPRING_BOOT_MAIN_CLASS" value="hu.bme.dsk.application.DskApplication" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="hu.bme.dsk.DskApplicationKt" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

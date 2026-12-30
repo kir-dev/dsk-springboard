@@ -1,0 +1,6 @@
+# Local development: mock login and sample data are activated by the profile itself (package hu.bme.dsk.localdev).
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
