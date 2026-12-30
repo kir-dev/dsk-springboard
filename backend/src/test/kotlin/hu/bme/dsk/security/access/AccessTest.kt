@@ -6,7 +6,7 @@ import hu.bme.dsk.features.users.UserRole.ADMIN
 import hu.bme.dsk.features.users.UserRole.BLOGGER
 import hu.bme.dsk.features.users.UserRole.EQUIPMENT_RENTER
 import hu.bme.dsk.features.users.UserRole.GYM_RENTER
-import hu.bme.dsk.features.users.UserRole.MEMBER
+import hu.bme.dsk.features.users.UserRole.USER
 import hu.bme.dsk.support.IntegrationTest
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -42,14 +42,14 @@ class AccessTest : IntegrationTest() {
         "GET /api/images/{name}" to null,
         "GET /api/gym-reservations/calendar" to null,
 
-        "GET /api/users/me" to MEMBER,
-        "POST /api/rentings" to MEMBER,
-        "GET /api/rentings/mine" to MEMBER,
-        "GET /api/rentings/availability" to MEMBER,
-        "POST /api/rentings/{rentingId}/cancel" to MEMBER,
-        "POST /api/gym-reservations" to MEMBER,
-        "GET /api/gym-reservations/mine" to MEMBER,
-        "POST /api/gym-reservations/{reservationId}/cancel" to MEMBER,
+        "GET /api/users/me" to USER,
+        "POST /api/rentings" to USER,
+        "GET /api/rentings/mine" to USER,
+        "GET /api/rentings/availability" to USER,
+        "POST /api/rentings/{rentingId}/cancel" to USER,
+        "POST /api/gym-reservations" to USER,
+        "GET /api/gym-reservations/mine" to USER,
+        "POST /api/gym-reservations/{reservationId}/cancel" to USER,
 
         "POST /api/sports" to EQUIPMENT_RENTER,
         "PUT /api/sports/{sportId}" to EQUIPMENT_RENTER,
@@ -76,7 +76,7 @@ class AccessTest : IntegrationTest() {
         "DELETE /api/faq/{faqId}" to ADMIN,
         "GET /api/admin/users" to ADMIN,
         "PUT /api/admin/users/{userId}/roles" to ADMIN,
-        "GET /api/logs" to MEMBER,
+        "GET /api/logs" to USER,
     )
 
     /** The body is read before the role is checked, so even a forbidden request needs a valid one. */
@@ -122,7 +122,7 @@ class AccessTest : IntegrationTest() {
     }
 
     /**
-     * Tests: Every endpoint is called as a guest and with each of the five roles.
+     * Tests: Every endpoint is called as a guest and with each of the six roles.
      * Expected: Guests get 401 wherever a login is needed. Users without the required role get 403, those
      * with it and admins get neither 401 nor 403.
      */
@@ -139,7 +139,7 @@ class AccessTest : IntegrationTest() {
             val guest = status(null)
             val guestMistake = "$endpoint guest: $guest".takeIf { (required == null) == (guest == 401) }
             val roleMistakes = UserRole.entries.mapNotNull { role ->
-                val allowed = required == null || required == MEMBER || role == required || role == ADMIN
+                val allowed = required == null || required == USER || role == required || role == ADMIN
                 val status = status(role)
                 val correct = if (allowed) status != 401 && status != 403 else status == 403
                 "$endpoint $role: $status".takeUnless { correct }

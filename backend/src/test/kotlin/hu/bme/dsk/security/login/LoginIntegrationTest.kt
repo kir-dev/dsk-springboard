@@ -60,10 +60,10 @@ class LoginIntegrationTest : IntegrationTest() {
 
     /**
      * Tests: The same person logs in twice, the second time with a new name and e-mail address.
-     * Expected: There is one user with the new data, whose only role is MEMBER.
+     * Expected: There is one user with the new data, whose only role is USER.
      */
     @Test
-    fun `the first login creates a member, later ones update it`() {
+    fun `the first login creates a user, later ones update it`() {
         val first = oidcLoginService.login(AUTHSCH, oidcUser("anna-1"))
         val second = oidcLoginService.login(AUTHSCH, oidcUser("anna-1", name = "Nagy Anna", email = "new@example.com"))
 
@@ -77,7 +77,7 @@ class LoginIntegrationTest : IntegrationTest() {
             status { isOk() }
             jsonPath("$.displayName") { value("Nagy Anna") }
             jsonPath("$.roles.length()") { value(1) }
-            jsonPath("$.roles[0]") { value("MEMBER") }
+            jsonPath("$.roles[0]") { value("USER") }
         }
     }
 

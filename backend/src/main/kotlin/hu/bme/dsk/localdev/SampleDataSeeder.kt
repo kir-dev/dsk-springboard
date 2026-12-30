@@ -120,8 +120,8 @@ class SampleDataSeeder(
     }
 
     private fun saveRentings(users: Map<MockUser, UserEntity>, equipments: Map<String, EquipmentEntity>) {
-        val member = users.getValue(MockUser.MEMBER)
-        val googleMember = users.getValue(MockUser.GOOGLE_MEMBER)
+        val authschUser = users.getValue(MockUser.USER)
+        val googleUser = users.getValue(MockUser.GOOGLE_USER)
         val blogger = users.getValue(MockUser.BLOGGER)
         val manager = users.getValue(MockUser.EQUIPMENT_RENTER)
 
@@ -142,23 +142,23 @@ class SampleDataSeeder(
             logRenting(renting, manager)
         }
 
-        save(member, at(-40, 10), at(-38, 18), RentingStatus.RETURNED, "Sátor" to 2, "Hálózsák" to 4)
-        save(member, at(-20, 16), at(-20, 20), RentingStatus.RETURNED, "Focilabda" to 1)
-        save(member, at(-9, 9), at(-9, 12), RentingStatus.REJECTED, "Airsoft fegyver" to 8)
-        save(member, at(-1, 10), at(2, 18), RentingStatus.ISSUED, "Tollasütő" to 4)
-        save(member, at(3, 14), at(3, 20), RentingStatus.ACCEPTED, "Focilabda" to 2, "Jelzőmez" to 10)
-        save(member, at(8, 10), at(10, 18), RentingStatus.REQUESTED, "Síléc" to 2)
-        save(googleMember, at(-15, 10), at(-14, 12), RentingStatus.RETURNED, "Pingpong ütő" to 4)
+        save(authschUser, at(-40, 10), at(-38, 18), RentingStatus.RETURNED, "Sátor" to 2, "Hálózsák" to 4)
+        save(authschUser, at(-20, 16), at(-20, 20), RentingStatus.RETURNED, "Focilabda" to 1)
+        save(authschUser, at(-9, 9), at(-9, 12), RentingStatus.REJECTED, "Airsoft fegyver" to 8)
+        save(authschUser, at(-1, 10), at(2, 18), RentingStatus.ISSUED, "Tollasütő" to 4)
+        save(authschUser, at(3, 14), at(3, 20), RentingStatus.ACCEPTED, "Focilabda" to 2, "Jelzőmez" to 10)
+        save(authschUser, at(8, 10), at(10, 18), RentingStatus.REQUESTED, "Síléc" to 2)
+        save(googleUser, at(-15, 10), at(-14, 12), RentingStatus.RETURNED, "Pingpong ütő" to 4)
         // Should have been returned four days ago, so the only net stays unavailable.
-        save(googleMember, at(-6, 10), at(-4, 18), RentingStatus.ISSUED, "Röplabda" to 2, "Röplabdaháló" to 1)
-        save(googleMember, at(5, 8), at(5, 24), RentingStatus.CANCELLED, "Pingpong asztal" to 1)
-        save(googleMember, at(6, 12), at(7, 12), RentingStatus.REQUESTED, "Pingpong asztal" to 2, "Pingpong ütő" to 8)
+        save(googleUser, at(-6, 10), at(-4, 18), RentingStatus.ISSUED, "Röplabda" to 2, "Röplabdaháló" to 1)
+        save(googleUser, at(5, 8), at(5, 24), RentingStatus.CANCELLED, "Pingpong asztal" to 1)
+        save(googleUser, at(6, 12), at(7, 12), RentingStatus.REQUESTED, "Pingpong asztal" to 2, "Pingpong ütő" to 8)
         save(blogger, at(9, 10), at(12, 20), RentingStatus.REQUESTED, "Síléc" to 3, "Hálózsák" to 3)
     }
 
     private fun saveReservations(users: Map<MockUser, UserEntity>) {
-        val member = users.getValue(MockUser.MEMBER)
-        val googleMember = users.getValue(MockUser.GOOGLE_MEMBER)
+        val authschUser = users.getValue(MockUser.USER)
+        val googleUser = users.getValue(MockUser.GOOGLE_USER)
         val manager = users.getValue(MockUser.GYM_RENTER)
 
         fun save(
@@ -180,17 +180,17 @@ class SampleDataSeeder(
             }
         }
 
-        save(member, "Kezdő boxedzés", -10, 18, 20)
-        save(googleMember, "Zsákolás", -8, 17, 19)
-        save(member, "Kezdő boxedzés", -3, 19, 21, ReservationStatus.CANCELLED)
+        save(authschUser, "Kezdő boxedzés", -10, 18, 20)
+        save(googleUser, "Zsákolás", -8, 17, 19)
+        save(authschUser, "Kezdő boxedzés", -3, 19, 21, ReservationStatus.CANCELLED)
         save(manager, "Takarítás", -2, 10, 12)
-        save(googleMember, "Zsákolás", -1, 16, 18)
-        save(member, "Kezdő boxedzés", 1, 18, 20)
-        save(googleMember, "Zsákolás", 1, 20, 22)
+        save(googleUser, "Zsákolás", -1, 16, 18)
+        save(authschUser, "Kezdő boxedzés", 1, 18, 20)
+        save(googleUser, "Zsákolás", 1, 20, 22)
         save(manager, "Önvédelmi tanfolyam", 2, 8, 12)
-        save(googleMember, "Köredzés", 3, 14, 18)
-        save(member, "Esti edzés", 5, 20, 24)
-        save(googleMember, "Zsákolás", 6, 10, 11, ReservationStatus.CANCELLED)
+        save(googleUser, "Köredzés", 3, 14, 18)
+        save(authschUser, "Esti edzés", 5, 20, 24)
+        save(googleUser, "Zsákolás", 6, 10, 11, ReservationStatus.CANCELLED)
         save(manager, "Önvédelmi tanfolyam", 8, 16, 18)
     }
 
@@ -223,7 +223,7 @@ class SampleDataSeeder(
     }
 
     private fun logOwn(user: UserEntity, category: EventCategory, message: String, createdAt: Instant) =
-        eventLogRepository.save(EventLogEntity(user, UserRole.MEMBER, user, category, message, createdAt))
+        eventLogRepository.save(EventLogEntity(user, user.ownRole, user, category, message, createdAt))
 
     /** Some days before the start, but always in the past, even for things that start later. */
     private fun createdBefore(start: Instant): Instant = minOf(start.minus(Duration.ofDays(4)), at(-1, 12))

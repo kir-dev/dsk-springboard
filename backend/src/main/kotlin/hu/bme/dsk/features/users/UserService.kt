@@ -23,7 +23,7 @@ class UserService(
 ) {
 
     @Transactional(readOnly = true)
-    fun findMembers(query: String?, role: UserRole?, page: Int, size: Int): PageResponse<MemberDto> {
+    fun findUsers(query: String?, role: UserRole?, page: Int, size: Int): PageResponse<ManagedUserDto> {
         val filter = Specification<UserEntity> { root, _, cb ->
             val conditions = buildList {
                 if (!query.isNullOrBlank()) {
@@ -34,18 +34,18 @@ class UserService(
                         ),
                     )
                 }
-                // Everybody is a MEMBER, so that value does not narrow the list.
-                if (role != null && role != UserRole.MEMBER) {
+                // Everybody is a USER, so that value does not narrow the list.
+                if (role != null && role != UserRole.USER) {
                     add(cb.isMember(role, root.get<Set<UserRole>>("grantedRoles")))
                 }
             }
             cb.and(*conditions.toTypedArray())
         }
-        return PageResponse.of(userRepository.findAll(filter, pageRequest(page, size, Sort.by("displayName"))), ::MemberDto)
+        return PageResponse.of(userRepository.findAll(filter, pageRequest(page, size, Sort.by("displayName"))), ::ManagedUserDto)
     }
 
     @Transactional
-    fun updateRoles(userId: UUID, roles: Set<UserRole>): MemberDto {
+    fun updateRoles(userId: UUID, roles: Set<UserRole>): ManagedUserDto {
         val admin = currentUserService.requireUser()
         val user = userRepository.findByIdOrNull(userId) ?: throw notFound("A felhasználó nem található.")
 
@@ -55,15 +55,20 @@ class UserService(
         }
 
         val before = user.roles
+        val titlesBefore = user.titles()
         user.grantOnly(roles)
         if (user.roles != before) {
             eventLogService.recordManaged(
                 admin,
                 EventCategory.USER,
-                "Jogok: ${before.joinToString { it.label }} -> ${user.roles.joinToString { it.label }}",
+                "Jogok: $titlesBefore -> ${user.titles()}",
                 affected = user,
             )
         }
-        return MemberDto(user)
+        return ManagedUserDto(user)
     }
+
+    /** "felhasználó" is only worth mentioning if there is nothing else. */
+    private fun UserEntity.titles(): String =
+        (roles - UserRole.USER).ifEmpty { setOf(UserRole.USER) }.joinToString { it.label }
 }

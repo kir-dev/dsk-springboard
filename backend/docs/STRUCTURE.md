@@ -67,7 +67,7 @@ The files are in the folder of the code they test; search for them by name.
 | **Gym booking**<br>`ReservationIntegrationTest.kt`<br>`ReservationPolicyTest.kt` | 13 | booking, conflicts, 4 hour and 2 week limits |
 | **Time periods**<br>`PeriodPolicyTest.kt` | 13 | opening hours, half hour steps, one day ahead |
 | **Login**<br>`LoginIntegrationTest.kt` | 8 | AuthSCH and Google login, new users, first admin |
-| **Event log**<br>`EventLogIntegrationTest.kt` | 8 | who sees what, filters |
+| **Event log**<br>`EventLogIntegrationTest.kt` | 9 | who sees what, filters |
 | **Images**<br>`ImageStorageServiceTest.kt`<br>`EquipmentImageIntegrationTest.kt` | 8 | upload, resizing, broken or dangerous files |
 | **Equipment**<br>`EquipmentIntegrationTest.kt` | 5 | search, editing, reserved equipment cannot be deleted |
 | **Session**<br>`SessionIntegrationTest.kt` | 4 | role changes, CSRF, logout |

@@ -100,10 +100,21 @@ class EventLogIntegrationTest : IntegrationTest() {
         assertEquals(listOf(CANCELLED, BOOKED, LOGIN), messages(anna))
         get("/api/logs", anna).andExpect {
             jsonPath("$.items[*].actorName") { value(exactly("Geri", "Anna", "Anna")) }
-            jsonPath("$.items[*].actorRole") { value(exactly("GYM_RENTER", "MEMBER", "MEMBER")) }
+            jsonPath("$.items[*].actorRole") { value(exactly("GYM_RENTER", "USER", "USER")) }
             jsonPath("$.items[*].affectedUserName") { value(exactly("Anna", "Anna", "Anna")) }
         }
         assertEquals(emptyList(), messages(createUser("Új")))
+    }
+
+    /**
+     * Tests: A member of the club books the gym.
+     * Expected: The entry shows the membership, although it allowed nothing more.
+     */
+    @Test
+    fun `the own events of a member show the membership`() {
+        val member = createUser("Tamás", UserRole.MEMBER)
+        next { book(member, "2027-01-05T10:00", "2027-01-05T12:00") }
+        get("/api/logs", member).andExpect { jsonPath("$.items[*].actorRole") { value(exactly("MEMBER")) } }
     }
 
     /**
@@ -230,6 +241,6 @@ class EventLogIntegrationTest : IntegrationTest() {
         const val REQUESTED = "Bérlési kérés: 2027. 01. 05. 10:00 - 2027. 01. 05. 12:00 (Focilabda 3 db)"
         const val ACCEPTED = "Bérlés kérve -> elfogadva: 2027. 01. 05. 10:00 - 2027. 01. 05. 12:00"
         const val ARTICLE = "Új hír: Bajnokság"
-        const val ROLES = "Jogok: tag -> tag, hír felelős"
+        const val ROLES = "Jogok: felhasználó -> tag, hír felelős"
     }
 }

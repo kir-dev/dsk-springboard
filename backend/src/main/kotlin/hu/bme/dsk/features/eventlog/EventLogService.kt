@@ -30,7 +30,7 @@ class EventLogService(
     /** Users did something with their own things, which needs no special role. */
     @Transactional(propagation = Propagation.MANDATORY)
     fun recordOwn(user: UserEntity, category: EventCategory, message: String) {
-        save(user, UserRole.MEMBER, user, category, message)
+        save(user, user.ownRole, user, category, message)
     }
 
     /** Somebody used the role that manages the category. The [affected] user will see the entry, too. */

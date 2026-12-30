@@ -29,16 +29,16 @@ class UserController(
     @AdminOnly
     @GetMapping("/admin/users")
     @Operation(summary = "List everybody who has ever logged in")
-    fun getMembers(
+    fun getUsers(
         @RequestParam(required = false) q: String?,
         @RequestParam(required = false) role: UserRole?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): PageResponse<MemberDto> = userService.findMembers(q, role, page, size)
+    ): PageResponse<ManagedUserDto> = userService.findUsers(q, role, page, size)
 
     @AdminOnly
     @PutMapping("/admin/users/{userId}/roles")
-    @Operation(summary = "Replace the roles of a user; MEMBER always remains")
-    fun updateRoles(@PathVariable userId: UUID, @RequestBody dto: UpdateRolesDto): MemberDto =
+    @Operation(summary = "Replace the roles of a user; an office always comes with MEMBER")
+    fun updateRoles(@PathVariable userId: UUID, @RequestBody dto: UpdateRolesDto): ManagedUserDto =
         userService.updateRoles(userId, dto.roles)
 }

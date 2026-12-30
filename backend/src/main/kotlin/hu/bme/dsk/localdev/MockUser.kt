@@ -10,8 +10,9 @@ enum class MockUser(
     val displayName: String,
     val roles: Set<UserRole> = emptySet(),
 ) {
-    MEMBER(LoginProvider.AUTHSCH, "Teszt Elek"),
-    GOOGLE_MEMBER(LoginProvider.GOOGLE, "Minta Márta"),
+    USER(LoginProvider.AUTHSCH, "Teszt Elek"),
+    GOOGLE_USER(LoginProvider.GOOGLE, "Minta Márta"),
+    MEMBER(LoginProvider.AUTHSCH, "Csapat Csaba", setOf(UserRole.MEMBER)),
     EQUIPMENT_RENTER(LoginProvider.AUTHSCH, "Leltár Lili", setOf(UserRole.EQUIPMENT_RENTER)),
     GYM_RENTER(LoginProvider.AUTHSCH, "Boxos Bendegúz", setOf(UserRole.GYM_RENTER)),
     BLOGGER(LoginProvider.AUTHSCH, "Hírvivő Hanna", setOf(UserRole.BLOGGER)),

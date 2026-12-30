@@ -35,28 +35,39 @@ class UserEntity(
     var lastLoginAt: Instant = createdAt,
 ) : BaseEntity() {
 
-    /** Roles given by an admin, without the implied MEMBER. Change it with [grantOnly]. */
+    /** Roles given by an admin, without the implied USER. Change it with [grantOnly]. */
     @ElementCollection
     @CollectionTable(name = "user_roles", joinColumns = [JoinColumn(name = "user_id")])
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
-    protected var grantedRoles: MutableSet<UserRole> = (grantedRoles - UserRole.MEMBER).toMutableSet()
+    protected var grantedRoles: MutableSet<UserRole> = storedRoles(grantedRoles).toMutableSet()
 
     val provider: LoginProvider
         get() = if (authId != null) LoginProvider.AUTHSCH else LoginProvider.GOOGLE
 
     /** The roles as an admin sees and edits them. */
     val roles: Set<UserRole>
-        get() = (grantedRoles + UserRole.MEMBER).toSortedSet()
+        get() = (grantedRoles + UserRole.USER).toSortedSet()
 
     /** Everything the user may act as. This is the only place that knows that an ADMIN has every role. */
     val effectiveRoles: Set<UserRole>
         get() = if (UserRole.ADMIN in grantedRoles) UserRole.entries.toSet() else roles
 
+    /** In which role the user does things that need no special role. */
+    val ownRole: UserRole
+        get() = if (UserRole.MEMBER in grantedRoles) UserRole.MEMBER else UserRole.USER
+
     fun hasRole(role: UserRole): Boolean = role in effectiveRoles
 
     fun grantOnly(roles: Set<UserRole>) {
-        grantedRoles.retainAll(roles)
-        grantedRoles.addAll(roles - UserRole.MEMBER)
+        val stored = storedRoles(roles)
+        grantedRoles.retainAll(stored)
+        grantedRoles.addAll(stored)
+    }
+
+    private companion object {
+        /** USER is never stored, and an office always comes with the membership. */
+        fun storedRoles(roles: Set<UserRole>): Set<UserRole> =
+            if (roles.any { it.isOffice }) roles - UserRole.USER + UserRole.MEMBER else roles - UserRole.USER
     }
 }

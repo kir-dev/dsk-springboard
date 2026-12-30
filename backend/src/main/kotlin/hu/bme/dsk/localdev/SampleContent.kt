@@ -55,7 +55,7 @@ object SampleContent {
         "Ki bérelhet sportszert?" to "Bárki, aki belép az oldalra AuthSCH- vagy Google-fiókkal.",
         "Mennyivel előre kell leadni a bérlést?" to "Legkésőbb a kezdés előtti napon. Aznapra már nem fogadunk kérést.",
         "Mi történik, miután elküldtem a kérést?" to
-            "Egy körtag elfogadja vagy elutasítja. Az állapotát a profilodon tudod követni.",
+            "A sporteszköz felelős elfogadja vagy elutasítja. Az állapotát a profilodon tudod követni.",
         "Vissza tudom vonni a bérlést?" to "Igen, a sportszerek átvételéig a profilodon bármikor.",
         "Hogyan foglalhatom le a boxtermet?" to
             "Válassz egy szabad időpontot a Boxterem oldalon. A foglalás azonnal érvényes, nem kell megvárnod a jóváhagyást.",

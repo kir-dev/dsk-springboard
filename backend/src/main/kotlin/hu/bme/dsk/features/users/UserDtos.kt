@@ -23,7 +23,8 @@ data class UserContactDto(
     constructor(user: UserEntity) : this(user.id, user.displayName, user.email)
 }
 
-data class MemberDto(
+/** A user as an admin sees them. */
+data class ManagedUserDto(
     val id: UUID,
     val displayName: String,
     val email: String?,
