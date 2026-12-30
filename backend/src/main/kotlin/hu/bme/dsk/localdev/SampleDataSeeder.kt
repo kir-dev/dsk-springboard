@@ -108,7 +108,10 @@ class SampleDataSeeder(
     private fun saveArticles(author: UserEntity) {
         val count = SampleContent.articles.size
         SampleContent.articles.forEachIndexed { index, (title, content) ->
-            articleRepository.save(ArticleEntity(author, title, content, at(-7L * (count - index) + 5, 12)))
+            val day = -7L * (count - index) + 5
+            // One of them was changed the next day.
+            val editedAt = if (index == count / 2) at(day + 1, 18) else null
+            articleRepository.save(ArticleEntity(author, title, content, at(day, 12), editedAt))
         }
     }
 

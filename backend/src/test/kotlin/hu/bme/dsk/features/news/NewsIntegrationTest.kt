@@ -15,10 +15,10 @@ class NewsIntegrationTest : IntegrationTest() {
     /**
      * Tests: Three articles, read by a guest two per page.
      * Expected: The two newest on the first page, the oldest on the second. Spaces around the title are gone,
-     * and the name of the author is not in the answer.
+     * the name of the author is there but the e-mail address is not, and nothing is marked as edited.
      */
     @Test
-    fun `guests see the newest articles first, page by page, without the author`() {
+    fun `guests see the newest articles first, page by page, with the name of the author`() {
         val blogger = createUser("Hanna", UserRole.BLOGGER)
         for (title in listOf("Első", "Második", "Harmadik")) {
             post("/api/news", blogger, """{"title": " $title ", "content": "Szöveg"}""")
@@ -30,24 +30,34 @@ class NewsIntegrationTest : IntegrationTest() {
             status { isOk() }
             jsonPath("$.items[*].title") { value(exactly("Harmadik", "Második")) }
             jsonPath("$.totalPages") { value(2) }
+            jsonPath("$.items[*].authorName") { value(exactly("Hanna", "Hanna")) }
+            jsonPath("$.items[0].editedAt") { value(null) }
         }.andReturn().response.contentAsString
-        assertEquals(false, "Hanna" in body)
+        assertEquals(false, blogger.email!! in body)
         get("/api/news?size=2&page=1").andExpect { jsonPath("$.items[*].title") { value(exactly("Első")) } }
     }
 
     /**
-     * Tests: A blogger changes an article and then deletes it.
-     * Expected: The new title is visible, then the article is 404 with a Hungarian message, and both steps
-     * are logged.
+     * Tests: Another blogger changes an article an hour later and then deletes it.
+     * Expected: The new title and the time of the change are visible, the author and the time of publishing stay.
+     * Then the article is 404 with a Hungarian message, and both steps are logged.
      */
     @Test
     fun `bloggers can edit and delete, and it is logged`() {
         val blogger = createUser("Hanna", UserRole.BLOGGER)
-        val article = articleRepository.save(ArticleEntity(blogger, "Régi", "Szöveg"))
+        val author = createUser("Hugó", UserRole.BLOGGER)
+        val published = clock.now
+        val article = articleRepository.save(ArticleEntity(author, "Régi", "Szöveg", published))
         val url = "/api/news/${article.id}"
 
+        clock.now += Duration.ofHours(1)
         put(url, blogger, """{"title": "Új", "content": "Más"}""").andExpect { status { isOk() } }
-        get(url).andExpect { jsonPath("$.title") { value("Új") } }
+        get(url).andExpect {
+            jsonPath("$.title") { value("Új") }
+            jsonPath("$.authorName") { value("Hugó") }
+            jsonPath("$.createdAt") { value(published.toString()) }
+            jsonPath("$.editedAt") { value(clock.now.toString()) }
+        }
         delete(url, blogger).andExpect { status { isNoContent() } }
         get(url).andExpect {
             status { isNotFound() }

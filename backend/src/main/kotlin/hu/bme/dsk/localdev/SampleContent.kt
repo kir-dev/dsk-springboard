@@ -41,7 +41,9 @@ object SampleContent {
             "Öt új, háromszemélyes sátorral bővült a készletünk. A tavaszi túrákra érdemes időben lefoglalni őket.",
         "Kollégiumi pingpongbajnokság" to
             "Jövő hónapban újra megrendezzük a pingpongbajnokságot. Egyéniben és párosban is lehet nevezni.\n\n" +
-            "Ütőt a helyszínen adunk, de a sajátodat is hozhatod.",
+            "Ütőt a helyszínen adunk, de a sajátodat is hozhatod.\n\n" +
+            "A csoportmeccsek két nyert szettig tartanak, a döntő háromig. A beosztást a verseny előtti napon tesszük közzé.\n\n" +
+            "Szurkolókat is várunk, a győztesek emléklapot kapnak!",
         "Kitakarítottuk a boxtermet" to
             "Új bokszzsákot szereltünk fel, és kicseréltük a szőnyeget. Edzés után kérjük, töröld le az eszközöket!",
         "Keressük az új körtagokat" to

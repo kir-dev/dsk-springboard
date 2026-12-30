@@ -5,14 +5,24 @@ import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.util.UUID
 
-/** Public, so it does not say who wrote the article. */
+/** Public, so the name is the only thing it tells about the author. */
 data class ArticleDto(
     val id: UUID,
     val title: String,
     val content: String,
+    val authorName: String,
     val createdAt: Instant,
+    /** Time of the last change, null if the article was never changed. */
+    val editedAt: Instant?,
 ) {
-    constructor(article: ArticleEntity) : this(article.id, article.title, article.content, article.createdAt)
+    constructor(article: ArticleEntity) : this(
+        article.id,
+        article.title,
+        article.content,
+        article.author.displayName,
+        article.createdAt,
+        article.editedAt,
+    )
 }
 
 data class SaveArticleDto(

@@ -45,6 +45,7 @@ class ArticleService(
         val article = require(id)
         article.title = dto.title.trim()
         article.content = dto.content.trim()
+        article.editedAt = clock.instant()
         record("Módosított hír: ${article.title}")
         return ArticleDto(article)
     }

@@ -21,4 +21,6 @@ class ArticleEntity(
     var content: String,
 
     val createdAt: Instant = Instant.now(),
+
+    var editedAt: Instant? = null,
 ) : BaseEntity()
