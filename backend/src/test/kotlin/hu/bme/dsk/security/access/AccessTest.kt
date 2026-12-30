@@ -75,6 +75,7 @@ class AccessTest : IntegrationTest() {
         "PUT /api/faq/{faqId}" to ADMIN,
         "DELETE /api/faq/{faqId}" to ADMIN,
         "GET /api/admin/users" to ADMIN,
+        "GET /api/admin/statistics" to ADMIN,
         "PUT /api/admin/users/{userId}/roles" to ADMIN,
         "GET /api/logs" to USER,
     )

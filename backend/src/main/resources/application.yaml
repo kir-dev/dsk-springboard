@@ -52,6 +52,7 @@ dsk:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   upload-dir: ${UPLOAD_DIR:./data/uploads}
   admin-ids: ${DSK_ADMIN_IDS:}
+  statistics-url: ${DSK_STATISTICS_URL:}
   opening-hours:
     open: "08:00"
     # Midnight at the end of the day, 24:00.

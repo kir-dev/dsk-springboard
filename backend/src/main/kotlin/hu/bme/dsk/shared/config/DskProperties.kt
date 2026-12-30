@@ -12,6 +12,8 @@ data class DskProperties(
     val uploadDir: Path,
     /** AuthSCH or Google user ids that receive the ADMIN role when they log in. */
     val adminIds: Set<String> = emptySet(),
+    /** Where the admins see the visitor statistics. A shared link of Plausible also appears inside the site. */
+    val statisticsUrl: String = "",
     val openingHours: OpeningHours,
     val gym: Gym,
     val auth: Auth,

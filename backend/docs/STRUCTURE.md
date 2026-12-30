@@ -23,7 +23,8 @@ hu/bme/dsk/
 │   ├── renting/           requests, approval, free pieces
 │   ├── gymbooking/        calendar and bookings
 │   ├── users/             profile and roles
-│   └── eventlog/          who did what and when
+│   ├── eventlog/          who did what and when
+│   └── statistics/        where the visitor statistics can be seen
 ├── security/
 │   ├── login/             AuthSCH, Google, first login, logout
 │   └── access/            session, roles, who can reach what
@@ -76,6 +77,7 @@ The files are in the folder of the code they test; search for them by name.
 | **News**<br>`NewsIntegrationTest.kt` | 3 | list, editing, invalid input |
 | **Sample data**<br>`SampleDataTest.kt` | 3 | loaded once, covers every renting status |
 | **FAQ**<br>`FaqIntegrationTest.kt` | 2 | editing, order |
+| **Statistics**<br>`StatisticsControllerTest.kt` | 1 | the address comes from the settings |
 | **Test login**<br>`MockLoginTest.kt` | 1 | every test user can log in |
 | **API description**<br>`ApiDescriptionTest.kt` | 1 | required fields, used by the frontend types |
 
