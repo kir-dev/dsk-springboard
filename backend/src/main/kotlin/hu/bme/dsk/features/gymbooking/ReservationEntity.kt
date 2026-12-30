@@ -19,6 +19,9 @@ class ReservationEntity(
     @JoinColumn(name = "creating_user_id")
     val creatingUser: UserEntity,
 
+    /** Public, unlike the user. */
+    var title: String,
+
     var startTime: Instant,
 
     var endTime: Instant,

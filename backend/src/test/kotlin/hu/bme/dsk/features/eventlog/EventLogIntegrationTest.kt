@@ -45,7 +45,7 @@ class EventLogIntegrationTest : IntegrationTest() {
     private fun book(user: UserEntity, start: String, end: String) = post(
         "/api/gym-reservations",
         user,
-        """{"startTime": "${local(start)}", "endTime": "${local(end)}"}""",
+        """{"title": "Edzés", "startTime": "${local(start)}", "endTime": "${local(end)}"}""",
     ).id()
 
     private fun requestBall(user: UserEntity): String {
@@ -218,7 +218,7 @@ class EventLogIntegrationTest : IntegrationTest() {
         post(
             "/api/gym-reservations",
             bela,
-            """{"startTime": "${local("2027-01-05T10:00")}", "endTime": "${local("2027-01-05T12:00")}"}""",
+            """{"title": "Edzés", "startTime": "${local("2027-01-05T10:00")}", "endTime": "${local("2027-01-05T12:00")}"}""",
         ).andExpect { status { isConflict() } }
         assertEquals(listOf(BOOKED), eventMessages())
     }

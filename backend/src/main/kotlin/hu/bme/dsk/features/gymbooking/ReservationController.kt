@@ -4,6 +4,7 @@ import hu.bme.dsk.shared.PageResponse
 import hu.bme.dsk.shared.Period
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -22,14 +23,14 @@ import java.util.UUID
 class ReservationController(private val reservationService: ReservationService) {
 
     @GetMapping("/calendar")
-    @Operation(summary = "Taken slots of seven days and the booking rules of the user")
+    @Operation(summary = "Taken slots of seven days and the booking rules, also for guests")
     fun getCalendar(@RequestParam from: LocalDate): GymCalendarDto = reservationService.getWeek(from)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Book a free slot; valid at once")
-    fun createReservation(@RequestBody dto: SaveReservationDto): ReservationDto =
-        reservationService.book(Period(dto.startTime, dto.endTime))
+    fun createReservation(@Valid @RequestBody dto: SaveReservationDto): ReservationDto =
+        reservationService.book(dto.title, Period(dto.startTime, dto.endTime))
 
     @GetMapping("/mine")
     @Operation(summary = "Own bookings including past ones, latest first")

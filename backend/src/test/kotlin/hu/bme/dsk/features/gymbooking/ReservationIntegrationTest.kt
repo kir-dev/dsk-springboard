@@ -24,10 +24,11 @@ class ReservationIntegrationTest : IntegrationTest() {
     private val bela by lazy { createUser("Béla") }
     private val manager by lazy { createUser("Bendegúz", UserRole.GYM_RENTER) }
 
-    private fun json(start: String, end: String) = """{"startTime": "${local(start)}", "endTime": "${local(end)}"}"""
+    private fun json(start: String, end: String, title: String = "Edzés") =
+        """{"title": "$title", "startTime": "${local(start)}", "endTime": "${local(end)}"}"""
 
-    private fun book(user: UserEntity, start: String, end: String) =
-        post("/api/gym-reservations", user, json(start, end))
+    private fun book(user: UserEntity, start: String, end: String, title: String = "Edzés") =
+        post("/api/gym-reservations", user, json(start, end, title))
 
     private fun ResultActionsDsl.id(): String {
         andExpect { status { isCreated() } }
@@ -57,8 +58,9 @@ class ReservationIntegrationTest : IntegrationTest() {
     }
 
     /**
-     * Tests: Invalid bookings sent straight to the API: reversed, in the past, 5 hours long, and for today.
-     * Expected: The first three are 400 for users and managers alike. Today is 400 for a user but 201 for a
+     * Tests: Invalid bookings sent straight to the API: reversed, in the past, 5 hours long, without a
+     * title, with a too long one, and for today.
+     * Expected: All but the last are 400 for users and managers alike. Today is 400 for a user but 201 for a
      * manager.
      */
     @Test
@@ -67,25 +69,42 @@ class ReservationIntegrationTest : IntegrationTest() {
             book(user, "2027-01-05T12:00", "2027-01-05T10:00").andExpect { status { isBadRequest() } }
             book(user, "2027-01-03T10:00", "2027-01-03T12:00").andExpect { status { isBadRequest() } }
             book(user, "2027-01-05T10:00", "2027-01-05T15:00").andExpect { status { isBadRequest() } }
+            for (title in listOf(" ", "a".repeat(61))) {
+                book(user, "2027-01-05T10:00", "2027-01-05T12:00", title).andExpect {
+                    status { isBadRequest() }
+                    jsonPath("$.fieldErrors.title") { exists() }
+                }
+            }
         }
         book(anna, "2027-01-04T18:00", "2027-01-04T20:00").andExpect { status { isBadRequest() } }
         book(manager, "2027-01-04T18:00", "2027-01-04T20:00").andExpect { status { isCreated() } }
     }
 
     /**
-     * Tests: The calendar of one week, opened by a user, an equipment manager and a gym manager. A third
-     * booking belongs to the next week.
-     * Expected: Only the two bookings of the week are listed. The user recognises the own one, but gets no
-     * name or id for the other. The equipment manager sees no names either, the gym manager sees name and
-     * e-mail address. The booking rules are included and depend on the role.
+     * Tests: The calendar of one week, opened by a guest, a user, an equipment manager and a gym manager. A
+     * third booking belongs to the next week.
+     * Expected: Only the two bookings of the week are listed, and everybody sees their titles. The guest gets
+     * nothing else about them. The user recognises the own one, but gets no name or id for the other. The
+     * equipment manager sees no names either, the gym manager sees name and e-mail address. The booking rules
+     * are included and depend on the role.
      */
     @Test
-    fun `users only see that a slot is taken, managers also see by whom`() {
+    fun `everybody sees the title of a booking, only managers see by whom`() {
         val annas = book(anna, "2027-01-05T10:00", "2027-01-05T12:00").id()
-        book(bela, "2027-01-10T22:00", "2027-01-11T00:00").id()
+        book(bela, "2027-01-10T22:00", "2027-01-11T00:00", " Köredzés ").id()
         book(bela, "2027-01-11T08:00", "2027-01-11T09:00").id()
 
         val url = "/api/gym-reservations/calendar?from=2027-01-04"
+        val asGuest = get(url).andExpect {
+            status { isOk() }
+            jsonPath("$.slots[*].title") { value(exactly("Edzés", "Köredzés")) }
+            jsonPath("$.slots[*].own") { value(exactly(false, false)) }
+            jsonPath("$.slots[0].reservationId") { value(null) }
+            jsonPath("$.slots[0].user") { value(null) }
+            jsonPath("$.rules.firstBookableDay") { value("2027-01-05") }
+        }.andReturn().response.contentAsString
+        for (secret in listOf("Anna", "Béla", "@", annas)) assertEquals(false, secret in asGuest)
+
         val body = get(url, anna).andExpect {
             status { isOk() }
             jsonPath("$.slots.length()") { value(2) }
@@ -136,8 +155,8 @@ class ReservationIntegrationTest : IntegrationTest() {
     }
 
     /**
-     * Tests: A manager moves Anna's booking onto another one, then to a place overlapping its own old one,
-     * cancels it, and tries to move it again.
+     * Tests: A manager moves Anna's booking onto another one, then to a place overlapping its own old one
+     * with a new title, cancels it, and tries to move it again.
      * Expected: 409 for the conflict, 200 for the move and the cancellation, 409 for changing a cancelled
      * one. It is listed among the cancelled ones as not editable, and every successful step is in the event
      * log.
@@ -150,8 +169,9 @@ class ReservationIntegrationTest : IntegrationTest() {
 
         put(url, manager, json("2027-01-05T13:00", "2027-01-05T15:00")).andExpect { status { isConflict() } }
         // Overlapping its own old place is fine.
-        put(url, manager, json("2027-01-05T11:00", "2027-01-05T13:00")).andExpect {
+        put(url, manager, json("2027-01-05T11:00", "2027-01-05T13:00", "Boxedzés")).andExpect {
             status { isOk() }
+            jsonPath("$.reservation.title") { value("Boxedzés") }
             jsonPath("$.reservation.startTime") { value(local("2027-01-05T11:00").toString()) }
             jsonPath("$.user.displayName") { value("Anna") }
         }
@@ -167,7 +187,7 @@ class ReservationIntegrationTest : IntegrationTest() {
                 "Foglalás: 2027. 01. 05. 10:00 - 2027. 01. 05. 12:00",
                 "Foglalás: 2027. 01. 05. 14:00 - 2027. 01. 05. 16:00",
                 "Módosított foglalás: 2027. 01. 05. 10:00 - 2027. 01. 05. 12:00 -> " +
-                    "2027. 01. 05. 11:00 - 2027. 01. 05. 13:00",
+                    "2027. 01. 05. 11:00 - 2027. 01. 05. 13:00, cím: Edzés -> Boxedzés",
                 "Visszavont foglalás: 2027. 01. 05. 11:00 - 2027. 01. 05. 13:00",
             ),
             eventMessages(),
@@ -192,7 +212,7 @@ class ReservationIntegrationTest : IntegrationTest() {
     @Test
     fun `only one of several simultaneous bookings wins`() {
         val period = Period(local("2027-01-05T10:00"), local("2027-01-05T12:00"))
-        val results = simultaneously((1..6).map { createUser("User $it") }) { reservationService.book(period) }
+        val results = simultaneously((1..6).map { createUser("User $it") }) { reservationService.book("Edzés", period) }
 
         assertEquals(1, results.count { it.isSuccess })
         assertEquals(1, reservationRepository.count())
@@ -206,7 +226,7 @@ class ReservationIntegrationTest : IntegrationTest() {
     @Test
     fun `the database itself forbids overlaps`() {
         fun save(from: String, to: String, status: ReservationStatus) = reservationRepository.saveAndFlush(
-            ReservationEntity(anna, local("2027-01-05T$from"), local("2027-01-05T$to"), status),
+            ReservationEntity(anna, "Edzés", local("2027-01-05T$from"), local("2027-01-05T$to"), status),
         )
         save("10:00", "12:00", ReservationStatus.BOOKED)
         save("12:00", "13:00", ReservationStatus.BOOKED)

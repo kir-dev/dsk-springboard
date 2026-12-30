@@ -37,8 +37,8 @@ class ReservationService(
 
     @Transactional(readOnly = true)
     fun getWeek(from: LocalDate): GymCalendarDto {
-        val user = currentUserService.requireUser()
-        val manager = user.isManager()
+        val user = currentUserService.findUser()
+        val manager = user?.isManager() ?: false
         val week = Period(
             from.atStartOfDay(clock.zone).toInstant(),
             from.plusDays(7).atStartOfDay(clock.zone).toInstant(),
@@ -56,6 +56,7 @@ class ReservationService(
             slots = reservationRepository.findBookedBetween(week.start, week.end).map {
                 val own = it.creatingUser == user
                 GymSlotDto(
+                    title = it.title,
                     startTime = it.startTime,
                     endTime = it.endTime,
                     own = own,
@@ -67,12 +68,12 @@ class ReservationService(
     }
 
     @Transactional
-    fun book(period: Period): ReservationDto {
+    fun book(title: String, period: Period): ReservationDto {
         val user = currentUserService.requireUser()
         reservationPolicy.requireBookable(period, manager = user.isManager())
         requireFree(period, except = null)
         val reservation = saveSlot(
-            ReservationEntity(user, period.start, period.end, createdAt = periodPolicy.now()),
+            ReservationEntity(user, title.trim(), period.start, period.end, createdAt = periodPolicy.now()),
         )
         eventLogService.recordOwn(user, EventCategory.GYM, "Foglalás: ${periodPolicy.format(period)}")
         return ReservationDto(reservation, periodPolicy.now())
@@ -124,19 +125,22 @@ class ReservationService(
     }
 
     @Transactional
-    fun move(id: UUID, period: Period): ManagedReservationDto {
+    fun update(id: UUID, title: String, period: Period): ManagedReservationDto {
         val manager = currentUserService.requireUser()
         val reservation = requireEditable(id)
         val before = reservation.period
+        val oldTitle = reservation.title
         reservationPolicy.requireMovable(from = before, to = period)
         requireFree(period, except = reservation)
 
         reservation.period = period
+        reservation.title = title.trim()
         saveSlot(reservation)
         eventLogService.recordManaged(
             manager,
             EventCategory.GYM,
-            "Módosított foglalás: ${periodPolicy.format(before)} -> ${periodPolicy.format(period)}",
+            "Módosított foglalás: ${periodPolicy.format(before)} -> ${periodPolicy.format(period)}" +
+                if (reservation.title == oldTitle) "" else ", cím: $oldTitle -> ${reservation.title}",
             affected = reservation.creatingUser,
         )
         return ManagedReservationDto(reservation, periodPolicy.now())

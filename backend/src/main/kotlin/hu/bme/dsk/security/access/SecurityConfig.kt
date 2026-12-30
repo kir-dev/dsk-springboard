@@ -47,6 +47,7 @@ class SecurityConfig(
                     "/api/sports/**",
                     "/api/equipments/**",
                     "/api/images/**",
+                    "/api/gym-reservations/calendar",
                 ).permitAll()
                 it.requestMatchers("/api/**").authenticated()
                 it.anyRequest().denyAll()

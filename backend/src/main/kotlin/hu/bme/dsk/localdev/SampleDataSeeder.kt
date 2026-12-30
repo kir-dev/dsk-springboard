@@ -161,10 +161,17 @@ class SampleDataSeeder(
         val googleMember = users.getValue(MockUser.GOOGLE_MEMBER)
         val manager = users.getValue(MockUser.GYM_RENTER)
 
-        fun save(user: UserEntity, day: Long, from: Int, to: Int, status: ReservationStatus = ReservationStatus.BOOKED) {
+        fun save(
+            user: UserEntity,
+            title: String,
+            day: Long,
+            from: Int,
+            to: Int,
+            status: ReservationStatus = ReservationStatus.BOOKED,
+        ) {
             val start = at(day, from)
             val reservation = reservationRepository.save(
-                ReservationEntity(user, start, at(day, to), status, createdAt = createdBefore(start)),
+                ReservationEntity(user, title, start, at(day, to), status, createdAt = createdBefore(start)),
             )
             val period = periodPolicy.format(reservation.period)
             logOwn(user, EventCategory.GYM, "Foglalás: $period", reservation.createdAt)
@@ -173,18 +180,18 @@ class SampleDataSeeder(
             }
         }
 
-        save(member, -10, 18, 20)
-        save(googleMember, -8, 17, 19)
-        save(member, -3, 19, 21, ReservationStatus.CANCELLED)
-        save(manager, -2, 10, 12)
-        save(googleMember, -1, 16, 18)
-        save(member, 1, 18, 20)
-        save(googleMember, 1, 20, 22)
-        save(manager, 2, 8, 12)
-        save(googleMember, 3, 14, 18)
-        save(member, 5, 20, 24)
-        save(googleMember, 6, 10, 11, ReservationStatus.CANCELLED)
-        save(manager, 8, 16, 18)
+        save(member, "Kezdő boxedzés", -10, 18, 20)
+        save(googleMember, "Zsákolás", -8, 17, 19)
+        save(member, "Kezdő boxedzés", -3, 19, 21, ReservationStatus.CANCELLED)
+        save(manager, "Takarítás", -2, 10, 12)
+        save(googleMember, "Zsákolás", -1, 16, 18)
+        save(member, "Kezdő boxedzés", 1, 18, 20)
+        save(googleMember, "Zsákolás", 1, 20, 22)
+        save(manager, "Önvédelmi tanfolyam", 2, 8, 12)
+        save(googleMember, "Köredzés", 3, 14, 18)
+        save(member, "Esti edzés", 5, 20, 24)
+        save(googleMember, "Zsákolás", 6, 10, 11, ReservationStatus.CANCELLED)
+        save(manager, "Önvédelmi tanfolyam", 8, 16, 18)
     }
 
     /** The same entries as if the renting had really gone through its steps. */

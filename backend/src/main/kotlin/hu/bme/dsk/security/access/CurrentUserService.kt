@@ -15,10 +15,14 @@ import java.util.UUID
 class CurrentUserService(private val userRepository: UserRepository) {
 
     @Transactional(readOnly = true)
-    fun requireUser(): UserEntity {
+    fun requireUser(): UserEntity =
+        findUser() ?: throw AuthenticationCredentialsNotFoundException("No logged in user")
+
+    /** Null for guests. */
+    @Transactional(readOnly = true)
+    fun findUser(): UserEntity? {
         val principal = SecurityContextHolder.getContext().authentication?.principal as? DskPrincipal
         return principal?.let { userRepository.findByIdOrNull(it.userId) }?.also { it.roles }
-            ?: throw AuthenticationCredentialsNotFoundException("No logged in user")
     }
 
     /** Null if the user of the session no longer exists. */

@@ -40,6 +40,7 @@ class AccessTest : IntegrationTest() {
         "GET /api/equipments" to null,
         "GET /api/equipments/{equipmentId}" to null,
         "GET /api/images/{name}" to null,
+        "GET /api/gym-reservations/calendar" to null,
 
         "GET /api/users/me" to MEMBER,
         "POST /api/rentings" to MEMBER,
@@ -47,7 +48,6 @@ class AccessTest : IntegrationTest() {
         "GET /api/rentings/availability" to MEMBER,
         "POST /api/rentings/{rentingId}/cancel" to MEMBER,
         "POST /api/gym-reservations" to MEMBER,
-        "GET /api/gym-reservations/calendar" to MEMBER,
         "GET /api/gym-reservations/mine" to MEMBER,
         "POST /api/gym-reservations/{reservationId}/cancel" to MEMBER,
 
@@ -82,7 +82,7 @@ class AccessTest : IntegrationTest() {
     /** The body is read before the role is checked, so even a forbidden request needs a valid one. */
     private val bodies: Map<String, String> = run {
         val id = UUID.randomUUID()
-        val period = """{"startTime": "2027-01-05T09:00:00Z", "endTime": "2027-01-05T10:00:00Z"}"""
+        val booking = """{"title": "Edzés", "startTime": "2027-01-05T09:00:00Z", "endTime": "2027-01-05T10:00:00Z"}"""
         mapOf(
             "/api/news" to """{"title": "Cím", "content": "Szöveg"}""",
             "/api/faq/order" to """{"ids": []}""",
@@ -90,7 +90,7 @@ class AccessTest : IntegrationTest() {
             "/api/sports" to """{"name": "Sport"}""",
             "/api/equipments" to """{"name": "Labda", "description": "", "count": 1, "sportId": "$id"}""",
             "/api/admin/rentings" to """{"status": "ACCEPTED"}""",
-            "/api/admin/gym-reservations" to period,
+            "/api/admin/gym-reservations" to booking,
             "/api/admin/users" to """{"roles": []}""",
         )
     }
